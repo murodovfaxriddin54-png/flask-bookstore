@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <title>Китоб дўкони</title>
+</head>
+<body>
+  <h1>Китоблар</h1>
+  <ul>
+    {% for book in books %}
+      <li>
+        <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}">{{ book['title'] }}</a>
+        — {{ book['author'] }} ({{ book['price'] }} сўм)
+      </li>
+    {% else %}
+      <li>Китоблар топилмади</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

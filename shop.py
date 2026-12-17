@@ -1,0 +1,196 @@
+"""Бош саҳифа, каталог, қидирув, сават ва буюртма."""
+from flask import (
+    Blueprint,
+    abort,
+    flash,
+    g,
+    redirect,
+    render_template,
+    request,
+    session,
+    url_for,
+)
+from auth import login_required
+from book_validation import normalize_query
+from db import get_db, log_action
+
+bp = Blueprint("shop", __name__)
+
+_LAT_TO_CYR = {
+    "sh": "ш",
+    "ch": "ч",
+    "o'": "ў",
+    "o‘": "ў",
+    "g'": "ғ",
+    "g‘": "ғ",
+    "yo": "ё",
+    "yu": "ю",
+    "ya": "я",
+    "a": "а",
+    "b": "б",
+    "d": "д",
+    "e": "е",
+    "f": "ф",
+    "g": "г",
+    "h": "ҳ",
+    "i": "и",
+    "j": "ж",
+    "k": "к",
+    "l": "л",
+    "m": "м",
+    "n": "н",
+    "o": "о",
+    "p": "п",
+    "q": "қ",
+    "r": "р",
+    "s": "с",
+    "t": "т",
+    "u": "у",
+    "v": "в",
+    "x": "х",
+    "y": "й",
+    "z": "з",
+}
+
+
+def _to_cyrillic(text: str) -> str:
+    s = text.casefold()
+    for lat, cyr in sorted(_LAT_TO_CYR.items(), key=lambda x: -len(x[0])):
+        s = s.replace(lat, cyr)
+    return s
+
+
+def find_book(book_id):
+    book = get_db().execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    if book is None:
+        abort(404)
+    return book
+
+
+@bp.route("/")
+def index():
+    books = get_db().execute("SELECT * FROM books ORDER BY id").fetchall()
+    return render_template("index.html", books=books)
+
+
+@bp.route("/catalog")
+def catalog():
+    query = normalize_query(request.args.get("q"))
+    category = request.args.get("category", "")
+    db = get_db()
+    sql = "SELECT * FROM books WHERE 1 = 1"
+    params = []
+    if query:
+        cyr_query = _to_cyrillic(query)
+        sql += (
+            " AND ("
+            "instr(casefold(title), casefold(?)) > 0"
+            " OR instr(casefold(author), casefold(?)) > 0"
+            " OR instr(casefold(title), casefold(?)) > 0"
+            " OR instr(casefold(author), casefold(?)) > 0"
+            ")"
+        )
+        params += [query, query, cyr_query, cyr_query]
+    if category:
+        sql += " AND category = ?"
+        params.append(category)
+    books = db.execute(sql + " ORDER BY title", params).fetchall()
+    categories = [
+        row[0] for row in db.execute("SELECT DISTINCT category FROM books ORDER BY category")
+    ]
+    return render_template(
+        "catalog.html", books=books, q=query, category=category, categories=categories
+    )
+
+
+@bp.route("/book/<int:book_id>")
+def book_detail(book_id):
+    return render_template("book.html", book=find_book(book_id))
+
+
+@bp.route("/cart/add/<int:book_id>", methods=["POST"])
+@login_required
+def cart_add(book_id):
+    book = find_book(book_id)
+    cart = session.get("cart", {})
+    quantity = cart.get(str(book_id), 0) + 1
+    if quantity > book["stock"]:
+        flash("Омборда етарли китоб йўқ")
+    else:
+        cart[str(book_id)] = quantity
+        session["cart"] = cart
+        flash("Китоб саватга қўшилди")
+    return redirect(url_for("shop.cart"))
+
+
+@bp.route("/cart/remove/<int:book_id>", methods=["POST"])
+@login_required
+def cart_remove(book_id):
+    cart = session.get("cart", {})
+    cart.pop(str(book_id), None)
+    session["cart"] = cart
+    return redirect(url_for("shop.cart"))
+
+
+def cart_items():
+    """Саватни базадаги жорий нархлар билан ҳисоблайди."""
+    items, total = [], 0
+    for book_id, quantity in session.get("cart", {}).items():
+        book = get_db().execute("SELECT * FROM books WHERE id = ?", (int(book_id),)).fetchone()
+        if book:
+            items.append({"book": book, "quantity": quantity})
+            total += book["price"] * quantity
+    return items, total
+
+
+@bp.route("/cart")
+@login_required
+def cart():
+    items, total = cart_items()
+    return render_template("cart.html", items=items, total=total)
+
+
+@bp.route("/checkout", methods=["POST"])
+@login_required
+def checkout():
+    items, total = cart_items()
+    address = request.form.get("address", "").strip()
+    if not items or not 5 <= len(address) <= 300:
+        flash("Сават бўш ёки манзил нотўғри (5–300 белги)")
+        return redirect(url_for("shop.cart"))
+    db = get_db()
+    try:
+        with db:  # транзакция: хато бўлса ҳаммаси бекор қилинади
+            order_id = db.execute(
+                "INSERT INTO orders (user_id, address, total) VALUES (?, ?, ?)",
+                (g.user["id"], address, total),
+            ).lastrowid
+            for item in items:
+                book, quantity = item["book"], item["quantity"]
+                updated = db.execute(
+                    "UPDATE books SET stock = stock - ? WHERE id = ? AND stock >= ?",
+                    (quantity, book["id"], quantity),
+                )
+                if updated.rowcount != 1:
+                    raise ValueError(book["title"])
+                db.execute(
+                    "INSERT INTO order_items (order_id, book_id, title, price, quantity) "
+                    "VALUES (?, ?, ?, ?, ?)",
+                    (order_id, book["id"], book["title"], book["price"], quantity),
+                )
+    except ValueError as error:
+        flash(f"«{error}» китоби омборда етарли эмас")
+        return redirect(url_for("shop.cart"))
+    session.pop("cart", None)
+    log_action(f"order:{order_id}")
+    flash(f"Буюртма №{order_id} қабул қилинди")
+    return redirect(url_for("shop.orders"))
+
+
+@bp.route("/orders")
+@login_required
+def orders():
+    rows = get_db().execute(
+        "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (g.user["id"],)
+    ).fetchall()
+    return render_template("orders.html", orders=rows)

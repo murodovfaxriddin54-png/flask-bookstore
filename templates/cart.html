@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <title>Сават</title>
+</head>
+<body>
+  <h1>Сават</h1>
+  <ul>
+    {% for item in items %}
+      <li>
+        {{ item['book']['title'] }} — {{ item['quantity'] }} дона
+      </li>
+    {% else %}
+      <li>Сават бўш</li>
+    {% endfor %}
+  </ul>
+  <p>Жами: {{ total }} сўм</p>
+</body>
+</html>
