@@ -18,6 +18,25 @@ def create_app(overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
     app.config.update(overrides or {})
+    app.config.from_object(Config)
+    app.config.update(overrides or {})
+
+    db_path = app.config.get("DATABASE")
+    if db_path and db_path != ":memory:":
+        db_dir = os.path.dirname(db_path)
+        if db_dir:
+            os.makedirs(db_dir, exist_ok=True)
+
+    with app.app_context():
+        db = get_db()
+        exists = db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='books'"
+        ).fetchone()
+        if not exists:
+            init_db()
+            seed_books(db)
+
+    csrf.init_app(app)
 
     csrf.init_app(app)
     app.teardown_appcontext(close_db)
