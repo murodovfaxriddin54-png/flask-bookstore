@@ -419,3 +419,114 @@ img {
   padding: 0 8px;
   text-align: center;
 }
+/* Filter bar (index.html class nomiga mos) */
+.filter-bar {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 2fr 1fr repeat(2, minmax(110px, 140px)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.filter-bar .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.filter-bar input,
+.filter-bar select {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+}
+
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Kartochka ichi va son tanlash */
+.book-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.book-meta-row {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stock-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stock-badge--empty {
+  background: rgba(180, 83, 9, 0.16);
+  color: var(--warn);
+}
+
+.book-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cart-add-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.qty-input {
+  width: 74px;
+  min-width: 74px;
+  min-height: 38px;
+  padding: 0 8px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.cart-add-form .btn {
+  flex: 1;
+}
+
+@media (max-width: 900px) {
+  .filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+}
