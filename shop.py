@@ -112,14 +112,30 @@ def book_detail(book_id):
 @login_required
 def cart_add(book_id):
     book = find_book(book_id)
+    try:
+        add_qty = int(request.form.get("quantity", 1))
+    except (TypeError, ValueError):
+        add_qty = 1
+    add_qty = max(1, min(add_qty, 20))
+
     cart = session.get("cart", {})
-    quantity = cart.get(str(book_id), 0) + 1
-    if quantity > book["stock"]:
-        flash("Омборда етарли китоб йўқ")
-    else:
-        cart[str(book_id)] = quantity
+    current = cart.get(str(book_id), 0)
+    target = current + add_qty
+
+    if book["stock"] <= 0:
+        flash("Бу китоб вақтинча тугаган")
+    elif target > book["stock"]:
+        cart[str(book_id)] = book["stock"]
         session["cart"] = cart
-        flash("Китоб саватга қўшилди")
+        flash(f"Омбордаги максимум миқдор ({book['stock']} дона) саватга қўшилди")
+    else:
+        cart[str(book_id)] = target
+        session["cart"] = cart
+        flash(f"«{book['title']}» саватга қўшилди (+{add_qty})")
+
+    next_url = request.form.get("next", "")
+    if next_url.startswith("/") and not next_url.startswith("//"):
+        return redirect(next_url)
     return redirect(url_for("shop.cart"))
 
 

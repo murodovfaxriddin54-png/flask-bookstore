@@ -59,15 +59,36 @@
                             <a href="{{ url_for('shop.book_detail', book_id=book.id) }}">{{ book.title }}</a>
                         </h2>
                         <p class="book-author">{{ book.author }}</p>
-                        <p class="book-price">{{ "{:,}".format(book.price).replace(",", " ") }} so‘m</p>
+
+                        <div class="book-meta-row">
+                            {% if book.stock is defined and book.stock is not none and book.stock > 0 %}
+                                <span class="stock-badge">Omborда {{ book.stock }} dona</span>
+                            {% elif book.stock is defined and book.stock is not none %}
+                                <span class="stock-badge stock-badge--empty">Тугаган</span>
+                            {% endif %}
+                            <span class="book-price">{{ "{:,}".format(book.price).replace(",", " ") }} сўм</span>
+                        </div>
                     </div>
 
                     <div class="book-actions">
-                        <a class="btn btn-outline btn-sm" href="{{ url_for('shop.book_detail', book_id=book.id) }}">Batafsil</a>
-                        <form method="post" action="{{ url_for('shop.cart_add', book_id=book.id) }}">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button class="btn btn-primary btn-sm" type="submit">Savatga</button>
-                        </form>
+                        <a class="btn btn-ghost btn-sm" href="{{ url_for('shop.book_detail', book_id=book.id) }}">Batafsil</a>
+
+                        {% if book.stock is not defined or book.stock is none or book.stock > 0 %}
+                            <form method="post" action="{{ url_for('shop.cart_add', book_id=book.id) }}" class="cart-add-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                <input
+                                    type="number"
+                                    name="quantity"
+                                    value="1"
+                                    min="1"
+                                    max="{{ book.stock if (book.stock is defined and book.stock is not none and book.stock > 0) else 20 }}"
+                                    class="input qty-input"
+                                    aria-label="Miqdor"
+                                >
+                                <button class="btn btn-primary btn-sm" type="submit">Olish</button>
+                            </form>
+                        {% endif %}
                     </div>
                 </article>
             {% endfor %}
