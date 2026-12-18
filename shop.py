@@ -67,6 +67,14 @@ def find_book(book_id):
     return book
 
 
+def _price_num(book) -> int:
+    val = book["price"]
+    if isinstance(val, (int, float)):
+        return int(val)
+    digits = "".join(ch for ch in str(val) if ch.isdigit())
+    return int(digits) if digits else 0
+
+
 @bp.route("/")
 def index():
     q = (request.args.get("q") or "").strip()
@@ -92,34 +100,33 @@ def index():
     if min_price is not None and max_price is not None and min_price > max_price:
         min_price, max_price = max_price, min_price
 
-    books = get_books()  # loyihangizdagi mavjud funksiya nomi
+    rows = get_db().execute("SELECT * FROM books").fetchall()
+    books = [dict(row) for row in rows]
 
     if q:
         q_low = q.lower()
+        q_cyr = _to_cyrillic(q)
         books = [
-            b for b in books
-            if q_low in (b["title"] or "").lower() or q_low in (b["author"] or "").lower()
+            b
+            for b in books
+            if q_low in (b.get("title") or "").lower()
+            or q_low in (b.get("author") or "").lower()
+            or q_cyr in (b.get("title") or "").casefold()
+            or q_cyr in (b.get("author") or "").casefold()
         ]
 
-    def price_num(b):
-        val = b["price"]
-        if isinstance(val, (int, float)):
-            return int(val)
-        digits = "".join(ch for ch in str(val) if ch.isdigit())
-        return int(digits) if digits else 0
-
     if min_price is not None:
-        books = [b for b in books if price_num(b) >= min_price]
+        books = [b for b in books if _price_num(b) >= min_price]
 
     if max_price is not None:
-        books = [b for b in books if price_num(b) <= max_price]
+        books = [b for b in books if _price_num(b) <= max_price]
 
     if sort == "price_asc":
-        books = sorted(books, key=price_num)
+        books = sorted(books, key=_price_num)
     elif sort == "price_desc":
-        books = sorted(books, key=price_num, reverse=True)
+        books = sorted(books, key=_price_num, reverse=True)
     elif sort == "title":
-        books = sorted(books, key=lambda b: (b["title"] or "").lower())
+        books = sorted(books, key=lambda b: (b.get("title") or "").lower())
 
     return render_template(
         "index.html",
@@ -129,6 +136,7 @@ def index():
         min_price=min_price if min_price is not None else "",
         max_price=max_price if max_price is not None else "",
     )
+
 
 @bp.route("/catalog")
 def catalog():
