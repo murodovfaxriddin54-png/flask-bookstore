@@ -530,3 +530,74 @@ img {
     grid-template-columns: 1fr;
   }
 }
+/* === 2027 Input & Qty Polish (oxirgi ustunlik) === */
+.filter-bar input[type="search"],
+.filter-bar input[type="number"],
+.filter-bar select,
+.cart-add-form .qty-input {
+  background: color-mix(in srgb, var(--surface) 78%, var(--surface-2));
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+.filter-bar input::placeholder,
+.cart-add-form .qty-input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+
+.filter-bar input:hover,
+.filter-bar select:hover,
+.cart-add-form .qty-input:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.filter-bar input:focus,
+.filter-bar select:focus,
+.cart-add-form .qty-input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+/* Miqdor (qty) blokini ixcham va qulay qilish */
+.cart-add-form {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.cart-add-form .qty-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Filtr panelini bir qatorda ushlab turish */
+.filter-bar {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) minmax(150px, 1fr) repeat(2, minmax(110px, 130px)) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+@media (max-width: 960px) {
+  .filter-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .filter-bar {
+    grid-template-columns: 1fr;
+  }
+}
