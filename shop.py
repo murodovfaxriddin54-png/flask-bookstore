@@ -69,9 +69,66 @@ def find_book(book_id):
 
 @bp.route("/")
 def index():
-    books = get_db().execute("SELECT * FROM books ORDER BY id").fetchall()
-    return render_template("index.html", books=books)
+    q = (request.args.get("q") or "").strip()
+    sort = (request.args.get("sort") or "").strip()
+    min_raw = (request.args.get("min_price") or "").strip()
+    max_raw = (request.args.get("max_price") or "").strip()
 
+    min_price = None
+    max_price = None
+
+    if min_raw:
+        try:
+            min_price = max(0, int(min_raw.replace(" ", "")))
+        except ValueError:
+            min_price = None
+
+    if max_raw:
+        try:
+            max_price = max(0, int(max_raw.replace(" ", "")))
+        except ValueError:
+            max_price = None
+
+    if min_price is not None and max_price is not None and min_price > max_price:
+        min_price, max_price = max_price, min_price
+
+    books = get_books()  # loyihangizdagi mavjud funksiya nomi
+
+    if q:
+        q_low = q.lower()
+        books = [
+            b for b in books
+            if q_low in (b["title"] or "").lower() or q_low in (b["author"] or "").lower()
+        ]
+
+    def price_num(b):
+        val = b["price"]
+        if isinstance(val, (int, float)):
+            return int(val)
+        digits = "".join(ch for ch in str(val) if ch.isdigit())
+        return int(digits) if digits else 0
+
+    if min_price is not None:
+        books = [b for b in books if price_num(b) >= min_price]
+
+    if max_price is not None:
+        books = [b for b in books if price_num(b) <= max_price]
+
+    if sort == "price_asc":
+        books = sorted(books, key=price_num)
+    elif sort == "price_desc":
+        books = sorted(books, key=price_num, reverse=True)
+    elif sort == "title":
+        books = sorted(books, key=lambda b: (b["title"] or "").lower())
+
+    return render_template(
+        "index.html",
+        books=books,
+        q=q,
+        sort=sort,
+        min_price=min_price if min_price is not None else "",
+        max_price=max_price if max_price is not None else "",
+    )
 
 @bp.route("/catalog")
 def catalog():
