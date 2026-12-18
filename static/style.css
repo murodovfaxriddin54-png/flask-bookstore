@@ -383,3 +383,39 @@ img {
     animation: none !important;
   }
 }
+.book-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.stock-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.stock-badge--empty {
+  background: rgba(180, 83, 9, 0.14);
+  color: var(--warn);
+}
+
+.cart-add-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+}
+
+.qty-input {
+  width: 72px;
+  min-height: 36px;
+  padding: 0 8px;
+  text-align: center;
+}
