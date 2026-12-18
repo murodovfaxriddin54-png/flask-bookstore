@@ -64,7 +64,7 @@
 
                     <div class="book-actions">
                         <a class="btn btn-outline btn-sm" href="{{ url_for('shop.book_detail', book_id=book.id) }}">Batafsil</a>
-                        <form method="post" action="{{ url_for('shop.add_to_cart', book_id=book.id) }}">
+                        <form method="post" action="{{ url_for('shop.cart_add', book_id=book.id) }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <button class="btn btn-primary btn-sm" type="submit">Savatga</button>
                         </form>
