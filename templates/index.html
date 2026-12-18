@@ -1,20 +1,82 @@
-<!doctype html>
-<html lang="uz">
-<head>
-  <meta charset="utf-8">
-  <title>Китоб дўкони</title>
-</head>
-<body>
-  <h1>Китоблар</h1>
-  <ul>
-    {% for book in books %}
-      <li>
-        <a href="{{ url_for('shop.book_detail', book_id=book['id']) }}">{{ book['title'] }}</a>
-        — {{ book['author'] }} ({{ book['price'] }} сўм)
-      </li>
+{% extends "base.html" %}
+
+{% block title %}Kitoblar — Kitob do‘koni{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <h1>Kitoblar</h1>
+        <p class="muted">Katalogdan kitob tanlang yoki muallif/nom bo‘yicha qidiring.</p>
+    </div>
+
+    <form class="card filter-bar" method="get" action="{{ url_for('shop.index') }}">
+        <div class="field field-grow">
+            <label for="q">Qidiruv</label>
+            <input id="q" type="search" name="q" value="{{ q or '' }}" placeholder="Kitob nomi yoki muallif">
+        </div>
+
+        <div class="field">
+            <label for="sort">Saralash</label>
+            <select id="sort" name="sort">
+                <option value="" {% if not sort %}selected{% endif %}>Standart</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Narx: arzonidan</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Narx: qimmatidan</option>
+                <option value="title" {% if sort == 'title' %}selected{% endif %}>Nomi bo‘yicha</option>
+            </select>
+        </div>
+
+        <div class="field field-sm">
+            <label for="min_price">Min narx</label>
+            <input id="min_price" type="number" name="min_price" min="0" value="{{ min_price or '' }}">
+        </div>
+
+        <div class="field field-sm">
+            <label for="max_price">Max narx</label>
+            <input id="max_price" type="number" name="max_price" min="0" value="{{ max_price or '' }}">
+        </div>
+
+        <div class="filter-actions">
+            <button class="btn btn-primary" type="submit">Qo‘llash</button>
+            <a class="btn btn-ghost" href="{{ url_for('shop.index') }}">Tozalash</a>
+        </div>
+    </form>
+
+    {% if books %}
+        <p class="muted results-info">Topildi: {{ books|length }} ta kitob</p>
+
+        <div class="book-grid">
+            {% for book in books %}
+                <article class="card book-card">
+                    <a class="book-cover" href="{{ url_for('shop.book_detail', book_id=book.id) }}">
+                        {% if book.cover_url %}
+                            <img src="{{ book.cover_url }}" alt="{{ book.title }}">
+                        {% else %}
+                            <span class="cover-placeholder">{{ book.title[:1] }}</span>
+                        {% endif %}
+                    </a>
+
+                    <div class="book-body">
+                        <h2 class="book-title">
+                            <a href="{{ url_for('shop.book_detail', book_id=book.id) }}">{{ book.title }}</a>
+                        </h2>
+                        <p class="book-author">{{ book.author }}</p>
+                        <p class="book-price">{{ "{:,}".format(book.price).replace(",", " ") }} so‘m</p>
+                    </div>
+
+                    <div class="book-actions">
+                        <a class="btn btn-outline btn-sm" href="{{ url_for('shop.book_detail', book_id=book.id) }}">Batafsil</a>
+                        <form method="post" action="{{ url_for('shop.add_to_cart', book_id=book.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button class="btn btn-primary btn-sm" type="submit">Savatga</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
     {% else %}
-      <li>Китоблар топилмади</li>
-    {% endfor %}
-  </ul>
-</body>
-</html>
+        <div class="card empty">
+            <h2>Kitoblar topilmadi</h2>
+            <p class="muted">Qidiruv so‘zini o‘zgartirib ko‘ring yoki filtrni tozalang.</p>
+            <a class="btn btn-outline" href="{{ url_for('shop.index') }}">Barcha kitoblar</a>
+        </div>
+    {% endif %}
+{% endblock %}
