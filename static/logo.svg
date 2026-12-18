@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <defs>
+    <linearGradient id="kd-sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FCD34D" />
+      <stop offset="1" stop-color="#F59E0B" />
+    </linearGradient>
+    <linearGradient id="kd-ribbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FBBF24" />
+      <stop offset="1" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <g stroke="#F59E0B" stroke-width="2.2" stroke-linecap="round" fill="none">
+    <line x1="24" y1="5" x2="24" y2="1.2" />
+    <line x1="29.16" y1="6.63" x2="31.46" y2="3.35" />
+    <line x1="18.84" y1="6.63" x2="16.54" y2="3.35" />
+    <line x1="32.46" y1="10.92" x2="36.22" y2="9.55" />
+    <line x1="15.54" y1="10.92" x2="11.78" y2="9.55" />
+  </g>
+  <circle cx="24" cy="14" r="6" fill="url(#kd-sun)" />
+  <path d="M24 16C19 12.5 12 12 6 14.5V37C12 34.5 19 35 24 39.5Z" fill="#F8FAFC" />
+  <path d="M24 16C29 12.5 36 12 42 14.5V37C36 34.5 29 35 24 39.5Z" fill="#E2E8F0" />
+  <g fill="none" stroke-linecap="round" stroke-width="1.6">
+    <path d="M10.5 22Q15 20.5 19.5 22" stroke="#CBD5E1" />
+    <path d="M10.5 26.5Q15 25 19.5 26.5" stroke="#CBD5E1" />
+    <path d="M10.5 31Q15 29.5 19.5 31" stroke="#CBD5E1" />
+    <path d="M28.5 22Q33 20.5 37.5 22" stroke="#10B981" />
+    <path d="M28.5 26.5Q33 25 37.5 26.5" stroke="#10B981" />
+    <path d="M28.5 31Q33 29.5 37.5 31" stroke="#10B981" />
+  </g>
+  <path d="M21.6 37.8H26.4V46.5L24 44.1L21.6 46.5Z" fill="url(#kd-ribbon)" />
+</svg>
