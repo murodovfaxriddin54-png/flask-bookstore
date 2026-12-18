@@ -48,18 +48,15 @@
                 <article class="card book-card">
                     <a class="book-cover" href="{{ url_for('shop.book_detail', book_id=book.id) }}">
                         {% if book.cover_url %}
-                            <img
-                                src="{{ book.cover_url }}"
-                                alt="{{ book.title }}"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                          {% if book.cover_url %}
+                         <img
+                           src="{{ book.cover_url }}"
+                           alt="{{ book.title }}"
+                           onerror="this.remove();"
                             >
-                            <span class="cover-placeholder" style="display:none;">{{ book.title[:1] }}</span>
-                        {% else %}
-                            <img
-                                src="{{ url_for('static', filename='covers/' ~ book.id ~ '.jpg') }}"
-                                alt="{{ book.title }}"
-                                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-                            >
+                            {% else %}
+                            <span class="cover-placeholder">{{ book.title[:1] }}</span>
+                            {% endif %}
                             <span class="cover-placeholder" style="display:none;">{{ book.title[:1] }}</span>
                         {% endif %}
                     </a>
