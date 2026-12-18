@@ -717,3 +717,21 @@ img {
     flex: 1;
   }
 }
+/* === Clean Number Spinners (2027 Bento/Glass) === */
+input[type="number"].qty-input,
+.filter-bar input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input[type="number"].qty-input::-webkit-outer-spin-button,
+input[type="number"].qty-input::-webkit-inner-spin-button,
+.filter-bar input[type="number"]::-webkit-outer-spin-button,
+.filter-bar input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.filter-bar input[type="number"] {
+  text-align: left;
+  padding-right: 14px;
+}
