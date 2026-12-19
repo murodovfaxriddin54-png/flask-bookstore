@@ -735,3 +735,13 @@ input[type="number"].qty-input::-webkit-inner-spin-button,
   text-align: left;
   padding-right: 14px;
 }
+.brand-name {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #fff6d6 0%, #ffd166 55%, #ffffff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}

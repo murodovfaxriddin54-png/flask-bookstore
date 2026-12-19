@@ -3,9 +3,12 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Kitob do‘koni{% endblock %}</title>
+    <title>{% block title %}Ziyo{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='logo.svg') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
     
 </head>
 <body>
@@ -14,11 +17,11 @@
             <a class="brand" href="{{ url_for('shop.index') }}">
                 <img
                     src="{{ url_for('static', filename='logo.svg') }}"
-                    alt="Kitob do‘koni"
+                    alt="Ziyo"
                     class="brand-logo"
                     onerror="this.remove(); this.parentElement.insertAdjacentHTML('afterbegin', '<span class=&quot;brand-mark&quot;>K</span>');"
                 >
-                <span>Kitob do‘koni</span>
+                <span class="brand-name">Ziyo</span>
             </a>
 
             <nav class="nav-menu" aria-label="Asosiy menyu">
@@ -66,7 +69,7 @@
 
     <footer class="site-footer">
         <div class="container footer-inner">
-            <p class="muted">Kitob do‘koni — Flask loyihasi</p>
+            <p class="muted">Ziyo — Flask loyihasi</p>
             <p class="muted">Barcha huquqlar himoyalangan</p>
         </div>
     </footer>
