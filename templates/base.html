@@ -12,7 +12,12 @@
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" href="{{ url_for('shop.index') }}">
-                <span class="brand-mark">K</span>
+                <img
+                    src="{{ url_for('static', filename='logo.svg') }}"
+                    alt="Kitob do‘koni"
+                    class="brand-logo"
+                    onerror="this.remove(); this.parentElement.insertAdjacentHTML('afterbegin', '<span class=&quot;brand-mark&quot;>K</span>');"
+                >
                 <span>Kitob do‘koni</span>
             </a>
 
