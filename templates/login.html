@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Kirish — Ziyo{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <h1>Kirish</h1>
+        <p class="muted">Ziyo hisobingizga kiring.</p>
+
+        <form method="post" action="{{ url_for('auth.login') }}" class="auth-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-group">
+                <label for="email">Email yoki foydalanuvchi nomi</label>
+                <input id="email" name="email" type="text" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Parol</label>
+                <input id="password" name="password" type="password" required autocomplete="current-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kirish</button>
+        </form>
+
+        <p class="muted auth-footer">
+            Hisobingiz yo‘qmi?
+            <a href="{{ url_for('auth.register') }}">Ro‘yxatdan o‘tish</a>
+        </p>
+    </div>
+</section>
+{% endblock %}
