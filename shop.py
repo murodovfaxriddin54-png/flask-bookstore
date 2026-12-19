@@ -174,7 +174,6 @@ def book_detail(book_id):
 
 
 @bp.route("/cart/add/<int:book_id>", methods=["POST"])
-@login_required
 def cart_add(book_id):
     book = find_book(book_id)
     try:
@@ -205,11 +204,10 @@ def cart_add(book_id):
 
 
 @bp.route("/cart/remove/<int:book_id>", methods=["POST"])
-@login_required
 def cart_remove(book_id):
     cart = session.get("cart", {})
     cart.pop(str(book_id), None)
-    session["cart"] = cart
+    session.modified = True
     return redirect(url_for("shop.cart"))
 
 
@@ -225,7 +223,6 @@ def cart_items():
 
 
 @bp.route("/cart")
-@login_required
 def cart():
     items, total = cart_items()
     return render_template("cart.html", items=items, total=total)
@@ -274,4 +271,4 @@ def orders():
     rows = get_db().execute(
         "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC", (g.user["id"],)
     ).fetchall()
-    return render_template("orders.html", orders=rows)
+    return render_template("orders.html", orders=rows) 

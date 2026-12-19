@@ -63,7 +63,7 @@ def admin_required(view):
     return wrapped
 
 
-@bp.route("/register", methods=["GET", "POST"])
+
 def register():
     if request.method == "POST":
         name = request.form.get("full_name", "").strip()

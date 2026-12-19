@@ -18,8 +18,6 @@ def create_app(overrides=None):
     app = Flask(__name__)
     app.config.from_object(Config)
     app.config.update(overrides or {})
-    app.config.from_object(Config)
-    app.config.update(overrides or {})
 
     db_path = app.config.get("DATABASE")
     if db_path and db_path != ":memory:":
@@ -35,8 +33,6 @@ def create_app(overrides=None):
         if not exists:
             init_db()
             seed_books(db)
-
-    csrf.init_app(app)
 
     csrf.init_app(app)
     app.teardown_appcontext(close_db)
@@ -92,6 +88,4 @@ def create_app(overrides=None):
 
 
 if __name__ == "__main__":
-    create_app().run(debug=False)
-
-
+    create_app().run(debug=False) 
